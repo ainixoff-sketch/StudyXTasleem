@@ -1,0 +1,171 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStudyNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 40 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 40 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 4000 &&
+             data.pinned is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 40 &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             data.completed is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFlashcard(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 40 &&
+             data.front is string && data.front.size() >= 1 && data.front.size() <= 300 &&
+             data.back is string && data.back.size() >= 1 && data.back.size() <= 500 &&
+             data.mastered is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGameScore(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.gameKey is string && data.gameKey.size() >= 1 && data.gameKey.size() <= 40 &&
+             data.highScore is int && data.highScore >= 0 && data.highScore <= 100000000 &&
+             data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCourseClass(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.courseName is string && data.courseName.size() >= 1 && data.courseName.size() <= 80 &&
+             data.courseCode is string && data.courseCode.size() <= 24 &&
+             data.professorName is string && data.professorName.size() >= 1 && data.professorName.size() <= 80 &&
+             data.roomLocation is string && data.roomLocation.size() >= 1 && data.roomLocation.size() <= 60 &&
+             data.daysOfWeek is list && data.daysOfWeek.size() >= 1 && data.daysOfWeek.size() <= 7 &&
+             data.daysOfWeek.hasOnly(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']) &&
+             data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 20 &&
+             data.endTime is string && data.endTime.size() >= 1 && data.endTime.size() <= 20 &&
+             data.colorTag in ['CYAN', 'EMERALD', 'GOLD', 'VIOLET'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['userId', 'className', 'subject', 'title', 'content', 'pinned', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'className', 'subject', 'title', 'content', 'pinned', 'createdAt', 'updatedAt']) &&
+                         isValidStudyNote(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidStudyNote(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['className', 'subject', 'title', 'content', 'pinned', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'subject', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'subject', 'priority', 'completed', 'createdAt', 'updatedAt']) &&
+                         isValidStudyTask(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidStudyTask(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'priority', 'completed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /flashcards/{cardId} {
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().keys().hasAll(['userId', 'subject', 'front', 'back', 'mastered', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subject', 'front', 'back', 'mastered', 'createdAt', 'updatedAt']) &&
+                         isValidFlashcard(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidFlashcard(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'front', 'back', 'mastered', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      match /game_scores/{gameId} {
+        allow get: if isOwner(userId) && isValidId(gameId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(gameId) &&
+                         incoming().keys().hasAll(['userId', 'gameKey', 'highScore', 'gamesPlayed', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'gameKey', 'highScore', 'gamesPlayed', 'createdAt', 'updatedAt']) &&
+                         isValidGameScore(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(gameId) &&
+                         isValidGameScore(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().gameKey == existing().gameKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['highScore', 'gamesPlayed', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(gameId);
+      }
+
+      match /classes/{classId} {
+        allow get: if isOwner(userId) && isValidId(classId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(classId) &&
+                         incoming().keys().hasAll(['userId', 'courseName', 'courseCode', 'professorName', 'roomLocation', 'daysOfWeek', 'startTime', 'endTime', 'colorTag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'courseName', 'courseCode', 'professorName', 'roomLocation', 'daysOfWeek', 'startTime', 'endTime', 'colorTag', 'createdAt', 'updatedAt']) &&
+                         isValidCourseClass(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(classId) &&
+                         isValidCourseClass(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['courseName', 'courseCode', 'professorName', 'roomLocation', 'daysOfWeek', 'startTime', 'endTime', 'colorTag', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(classId);
+      }
+    }
+  }
+}

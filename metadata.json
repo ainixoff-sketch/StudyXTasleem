@@ -1,0 +1,8 @@
+{
+  "name": "StudyXTasleem",
+  "description": "Pro dark-mode multi-class study hub, scientific calculators, study utilities, brain \u0026 arcade games, and biometric security lock.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

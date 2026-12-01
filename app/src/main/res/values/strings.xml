@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">StudyXTasleem</string>
+    <string name="lock_brand_title">StudyXTasleem</string>
+    <string name="lock_subtitle">Made in Tasleem • Biometric Entry Gate</string>
+    <string name="lock_passkey_label">Fallback Access Key</string>
+    <string name="lock_passkey_placeholder">Enter access key</string>
+    <string name="lock_unlock_button">Unlock with Access Key</string>
+    <string name="lock_biometric_button">Unlock with Fingerprint / Face</string>
+    <string name="lock_biometric_enroll_button">Enroll Fingerprint / Face</string>
+    <string name="lock_invalid_key_error">Invalid access key. Scan biometric or enter Ayangamer95.</string>
+    <string name="auth_title">StudyXTasleem Cloud</string>
+    <string name="auth_subtitle">Made in Tasleem — Sync your multi-class study notes, class schedules, flashcards, planner tasks, and arcade high scores across devices.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="nav_hub">Study Hub</string>
+    <string name="nav_calc">Calculators</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_games">Arena</string>
+    <string name="nav_vault">Security</string>
+    <string name="intro_brand_title">StudyXTasleem</string>
+    <string name="intro_made_in">Made in Tasleem</string>
+    <string name="intro_badge">PRO ACADEMY // BIOMETRIC ENGINE</string>
+    <string name="intro_tap_skip">Tap anywhere to enter</string>
+    <string name="class_manager_title">Class Manager</string>
+    <string name="class_manager_empty_title">No Courses Scheduled Yet</string>
+    <string name="class_manager_empty_subtitle">Tap + to add your course schedules, professor names, and room locations.</string>
+</resources>

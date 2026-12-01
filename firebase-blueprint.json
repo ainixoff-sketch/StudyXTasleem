@@ -1,0 +1,234 @@
+{
+  "entities": {
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "User-authored multi-class study note stored per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "className": {
+          "type": "string",
+          "description": "Class level such as Class 10 or Class 12"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Academic subject name"
+        },
+        "title": {
+          "type": "string",
+          "description": "Note title"
+        },
+        "content": {
+          "type": "string",
+          "description": "Note body content"
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the note is pinned"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "className", "subject", "title", "content", "pinned", "createdAt", "updatedAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Study planner task item stored per user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "title": {
+          "type": "string",
+          "description": "Task title"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject category"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["HIGH", "MEDIUM", "LOW"],
+          "description": "Task priority level"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion flag"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "title", "subject", "priority", "completed", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "User flashcard with question, answer, and mastery status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject label"
+        },
+        "front": {
+          "type": "string",
+          "description": "Question or prompt text"
+        },
+        "back": {
+          "type": "string",
+          "description": "Answer or formula text"
+        },
+        "mastered": {
+          "type": "boolean",
+          "description": "Whether the card is mastered"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "subject", "front", "back", "mastered", "createdAt", "updatedAt"]
+    },
+    "GameScore": {
+      "title": "GameScore",
+      "description": "High score and session counter per mini-game or quiz.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "gameKey": {
+          "type": "string",
+          "description": "Identifier of game or quiz mode"
+        },
+        "highScore": {
+          "type": "integer",
+          "description": "Best recorded score"
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Number of completed sessions"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "gameKey", "highScore", "gamesPlayed", "createdAt", "updatedAt"]
+    },
+    "CourseClass": {
+      "title": "CourseClass",
+      "description": "User-managed class schedule entry with professor name, room location, days, and timing.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner UID matching request.auth.uid"
+        },
+        "courseName": {
+          "type": "string",
+          "description": "Course or class title"
+        },
+        "courseCode": {
+          "type": "string",
+          "description": "Optional course code such as CS-201"
+        },
+        "professorName": {
+          "type": "string",
+          "description": "Instructor or professor name"
+        },
+        "roomLocation": {
+          "type": "string",
+          "description": "Classroom, lab, or building location"
+        },
+        "daysOfWeek": {
+          "type": "array",
+          "description": "Scheduled days of the week (Mon..Sun)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Class start time label"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Class end time label"
+        },
+        "colorTag": {
+          "type": "string",
+          "enum": ["CYAN", "EMERALD", "GOLD", "VIOLET"],
+          "description": "Visual accent tag for the course card"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "courseName", "courseCode", "professorName", "roomLocation", "daysOfWeek", "startTime", "endTime", "colorTag", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "User's personal multi-class study notes"
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "User's study planner tasks"
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "User's custom flashcards"
+    },
+    "/users/{userId}/game_scores/{gameId}": {
+      "schema": { "$ref": "#/entities/GameScore" },
+      "description": "User's game & quiz high scores"
+    },
+    "/users/{userId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/CourseClass" },
+      "description": "User's scheduled courses with professor names and room locations"
+    }
+  }
+}
